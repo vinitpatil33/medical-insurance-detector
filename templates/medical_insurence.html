@@ -130,7 +130,9 @@
 
             <input type="submit" value="SUBMIT">
 
-            <h4><strong>Your insurance premium charges will be <b>{{ prediction }} /- Rs.</b> Only</strong></h4>
+            {% if error %}<p role="alert">{{ error }}</p>
+            {% elif prediction is defined %}<h4>Estimated charges: {{ prediction }}</h4>
+            {% endif %}
         </form>
     </div>
 
