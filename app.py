@@ -1,45 +1,32 @@
-from flask import Flask,request, jsonify, render_template,redirect,url_for
+import math
+
+from flask import Flask, render_template, request
 from utils import get_prediction_price
-import pandas as pd
-import numpy as np
-import warnings
-warnings.filterwarnings('ignore')
 
-app=Flask(__name__)
+app = Flask(__name__)
+TEMPLATE = "medical_insurence.html"
 
-@app.route('/')
+
+@app.route("/")
 def home():
-    return render_template('medical_insurence.html')
+    return render_template(TEMPLATE)
 
-@app.route("/predict_charges",methods=['GET','POST'])
+
+@app.route("/predict_charges", methods=["GET", "POST"])
 def predict_charges():
+    data = request.form if request.method == "POST" else request.args
     try:
-        if request.method=='GET':
-            data=request.args.get
-            print('GET data ====',data)
-            age=int(data('age'))
-            gender=data('gender')
-            bmi=int(data('bmi'))
-            children=int(data('children'))
-            smoker=data('smoker')
-            region=data('region')
-            pred_price=get_prediction_price(age,gender,bmi,children,smoker,region)
-            return render_template('medical_insurence.html',prediction=pred_price)
+        age = int(data["age"])
+        bmi = float(data["bmi"])
+        children = int(data["children"])
+        if age <= 0 or children < 0 or not math.isfinite(bmi) or bmi <= 0:
+            raise ValueError
+        price = get_prediction_price(age, data["gender"], bmi, children,
+                                     data["smoker"], data["region"])
+    except (KeyError, ValueError, OverflowError):
+        return render_template(TEMPLATE, error="Check all selections. Enter a positive age and BMI and a nonnegative child count."), 400
+    return render_template(TEMPLATE, prediction=price)
 
-        elif request.method=='POST':
-            data=request.form.get
-            age=int(data('age'))
-            gender=data('gender')
-            bmi=int(data('bmi'))
-            children=int(data('children'))
-            smoker=data('smoker')
-            region=data('region')
-            print('post data ====',data)
-            pred_price=get_prediction_price(age,gender,bmi,children,smoker,region)
-            return render_template('medical_insurence.html',prediction=pred_price)
-            
-    except:
-        return redirect(url_for('/'))
 
-if __name__=='__main__':
-    app.run(host='0.0.0.0',port=5000)
+if __name__ == "__main__":
+    app.run(port=5000)
