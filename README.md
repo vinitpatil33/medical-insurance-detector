@@ -16,3 +16,16 @@ Open http://127.0.0.1:5000 and try age 19, female, BMI 27.9, zero children, smok
 ## Model files
 
 `utils.py` reads the category mappings from `proj_data.json` and loads `linear_regression.pkl` with the training version of scikit-learn. Only load trusted pickle files because they can execute code. The notebook is optional for running the app.
+
+## Request flow
+
+```mermaid
+flowchart LR
+    A[HTML form] --> B[Flask validation]
+    B -->|Valid| C[Encode features with proj_data.json]
+    C --> D[Linear regression]
+    D --> E[Estimated charges]
+    B -->|Invalid| F[HTTP 400]
+```
+
+Run `python -m unittest` to check decimal BMI handling and invalid inputs.
